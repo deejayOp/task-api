@@ -21,7 +21,7 @@ flowchart LR
 
 ## Setup
 Requires Node.js 22.13 or newer.
-1. `git clone <your-repository-url>` then `cd task-api`
+1. 1. `git clone https://github.com/deejayOp/task-api.git` then `cd task-api`
 2. `npm install`
 3. `npm start`
 4. Open http://localhost:3000/docs (Swagger UI)
