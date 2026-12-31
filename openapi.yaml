@@ -1,0 +1,80 @@
+openapi: 3.0.3
+info: { title: Task API, version: 1.0.0, description: Manage to-do tasks. }
+servers: [{ url: / }]
+paths:
+  /api/v1/tasks:
+    get:
+      summary: List all tasks
+      responses:
+        '200':
+          description: Array of tasks
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Task' } } } }
+        '500': { $ref: '#/components/responses/ServerError' }
+    post:
+      summary: Create a task
+      requestBody: { $ref: '#/components/requestBodies/TaskBody' }
+      responses:
+        '201': { $ref: '#/components/responses/OneTask' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /api/v1/tasks/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get:
+      summary: Get one task
+      responses:
+        '200': { $ref: '#/components/responses/OneTask' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/ServerError' }
+    put:
+      summary: Replace a task (omitted optional fields return to defaults)
+      requestBody: { $ref: '#/components/requestBodies/TaskBody' }
+      responses:
+        '200': { $ref: '#/components/responses/OneTask' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/ServerError' }
+    delete:
+      summary: Delete a task
+      responses:
+        '204': { description: Deleted, no content }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/ServerError' }
+components:
+  schemas:
+    TaskInput:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, example: Finish API project }
+        due_date: { type: string, format: date, nullable: true, example: '2027-01-15' }
+        status: { type: string, enum: [pending, in_progress, done], default: pending }
+        priority: { type: string, enum: [low, medium, high], default: medium }
+    Task:
+      allOf:
+        - { type: object, properties: { id: { type: integer, example: 1 } } }
+        - { $ref: '#/components/schemas/TaskInput' }
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            message: { type: string }
+            details: { type: array, items: { type: string } }
+  requestBodies:
+    TaskBody:
+      required: true
+      content: { application/json: { schema: { $ref: '#/components/schemas/TaskInput' } } }
+  responses:
+    OneTask:
+      description: The task
+      content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } }
+    BadRequest:
+      description: Invalid input or malformed JSON
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' }, example: { error: { message: Invalid task, details: [title is required] } } } }
+    NotFound:
+      description: Task does not exist
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' }, example: { error: { message: Task not found } } } }
+    ServerError:
+      description: Unexpected error
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' }, example: { error: { message: Internal server error } } } }
